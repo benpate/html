@@ -1,11 +1,38 @@
 # revive configuration for github.com/benpate/html
 #
-# Only the default rule set is changed, and only in one respect: var-naming's
-# package-name check is skipped. The package is named "html" to match its module
-# path (github.com/benpate/html) and its repository, so the collision with the
-# standard library's "html" cannot be resolved without a breaking rename. Every
-# other var-naming check (variables, constants, receivers, underscores, initialisms)
-# stays on.
+# This file must enumerate the DEFAULT rule set explicitly. Naming even one rule
+# in a config replaces revive's built-in defaults entirely rather than adding to
+# them, so a config that mentions only var-naming silently switches every other
+# rule off. Keep this list in sync when revive's defaults change.
+#
+# The only intended deviation is var-naming's package-name check. The package is
+# named "html" to match its module path (github.com/benpate/html) and its
+# repository, so the collision with the standard library's "html" cannot be
+# resolved without a breaking rename. Every other var-naming check (variables,
+# constants, receivers, underscores, initialisms) stays on.
+
+[rule.blank-imports]
+[rule.context-as-argument]
+[rule.context-keys-type]
+[rule.dot-imports]
+[rule.empty-block]
+[rule.error-naming]
+[rule.error-return]
+[rule.error-strings]
+[rule.errorf]
+[rule.exported]
+[rule.increment-decrement]
+[rule.indent-error-flow]
+[rule.package-comments]
+[rule.range]
+[rule.receiver-naming]
+[rule.redefines-builtin-id]
+[rule.superfluous-else]
+[rule.time-naming]
+[rule.unexported-return]
+[rule.unreachable-code]
+[rule.unused-parameter]
+[rule.var-declaration]
 
 [rule.var-naming]
   arguments = [[], [], [{ skipPackageNameChecks = true }]]

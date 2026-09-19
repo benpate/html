@@ -137,7 +137,7 @@ func FuzzBuilderStack(f *testing.F) {
 	})
 }
 
-// FuzzAttrNameTrustBoundary pins the library's load-bearing trust boundary:
+// FuzzAttrNameTrustBoundary pins the library's important trust boundary:
 // attribute VALUES are escaped, but attribute NAMES are written verbatim and are
 // the caller's responsibility. This test does not assert names are sanitized
 // (they intentionally are not); it asserts that the value half of the contract

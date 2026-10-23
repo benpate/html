@@ -1,6 +1,6 @@
 module github.com/benpate/html
 
-go 1.18
+go 1.27.3
 
 require github.com/stretchr/testify v1.12.1
 

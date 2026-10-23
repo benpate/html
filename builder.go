@@ -19,6 +19,16 @@ func New() *Builder {
 	}
 }
 
+// Empty creates a new "empty" or non-container element that WILL NOT have an end tag
+func (builder *Builder) Empty(name string) *Element {
+	return builder.Element(name, false)
+}
+
+// Container creates a new "container" element that WILL have an end tag.
+func (builder *Builder) Container(name string) *Element {
+	return builder.Element(name, true)
+}
+
 // Element adds a new HTML element to the builder
 func (builder *Builder) Element(name string, container bool) *Element {
 
@@ -50,16 +60,6 @@ func (builder *Builder) Element(name string, container bool) *Element {
 	builder.last = result
 
 	return result.Start()
-}
-
-// Empty creates a new "empty" or non-container element that WILL NOT have an end tag
-func (builder *Builder) Empty(name string) *Element {
-	return builder.Element(name, false)
-}
-
-// Container creates a new "container" element that WILL have an end tag.
-func (builder *Builder) Container(name string) *Element {
-	return builder.Element(name, true)
 }
 
 // Space adds a single space character to the buffer
@@ -98,31 +98,6 @@ func (builder *Builder) EndBracket() *Builder {
 	return builder
 }
 
-// Close completes the last tag on the stack, then pops it off of the stack
-func (builder *Builder) Close() *Builder {
-
-	// RULE: An empty stack has no tag to close.
-	if builder.last == nil {
-		return builder
-	}
-
-	// Write the closing HTML to the buffer
-	builder.last.Close()
-
-	return builder
-}
-
-// CloseAll calls .Close() until the stack is empty.
-func (builder *Builder) CloseAll() *Builder {
-
-	for builder.last != nil {
-		builder.Close()
-	}
-
-	// Everybody out of the pool
-	return builder
-}
-
 // ReadString reads the existing contents of the buffer but DOES NOT
 // close any existing tags.  This is useful for reading the header
 // of an HTML document before calling a subroutine that will fill in
@@ -143,6 +118,11 @@ func (builder *Builder) ReadString() string {
 	return result
 }
 
+// Reader returns the string as an io.Reader.
+func (builder *Builder) Reader() io.Reader {
+	return strings.NewReader(builder.String())
+}
+
 // String returns the assembled HTML as a string.  It overrides
 // the default behavior of the strings.Builder by also calling
 // CloseAll() on all unclosed tags in the stack before generating HTML.
@@ -157,7 +137,27 @@ func (builder *Builder) Bytes() []byte {
 	return []byte(builder.Builder.String())
 }
 
-// Reader returns the string as an io.Reader.
-func (builder *Builder) Reader() io.Reader {
-	return strings.NewReader(builder.String())
+// CloseAll calls .Close() until the stack is empty.
+func (builder *Builder) CloseAll() *Builder {
+
+	for builder.last != nil {
+		builder.Close()
+	}
+
+	// Everybody out of the pool
+	return builder
+}
+
+// Close completes the last tag on the stack, then pops it off of the stack
+func (builder *Builder) Close() *Builder {
+
+	// RULE: An empty stack has no tag to close.
+	if builder.last == nil {
+		return builder
+	}
+
+	// Write the closing HTML to the buffer
+	builder.last.Close()
+
+	return builder
 }

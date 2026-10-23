@@ -82,27 +82,11 @@ func (element *Element) ForceAttr(name string, value string) *Element {
 	return element
 }
 
-// EndBracket writes the final ">" of the beginning element to the strings.Builder
-// It uses an internal variable to prevent duplicate calls
-func (element *Element) EndBracket() *Element {
-
-	// RULE: The end bracket is written exactly once.
-	if element.endBracket {
-		return element
-	}
-
-	element.endBracket = true
-	element.builder.WriteRune('>') // #nosec G104 -- strings.Builder's Write methods always return a nil error
-
-	// A non-container element has no closing tag, so its end bracket closes it
-	// permanently. Pop it off the stack now; otherwise CloseAll would spin on an
-	// element that is closed but never removed.
-	if !element.container {
-		element.closed = true
-		element.builder.last = element.parent
-	}
-
-	return element
+// InnerText works similarly to the InnerHTML method.  In addition,
+// it HTML escapes its content so that user-generated-content can
+// be inserted into the output safely.
+func (element *Element) InnerText(text string) *Element {
+	return element.InnerHTML(html.EscapeString(text))
 }
 
 // InnerHTML does three things:
@@ -135,13 +119,6 @@ func (element *Element) InnerHTML(innerHTML string) *Element {
 	return element.Close()
 }
 
-// InnerText works similarly to the InnerHTML method.  In addition,
-// it HTML escapes its content so that user-generated-content can
-// be inserted into the output safely.
-func (element *Element) InnerText(text string) *Element {
-	return element.InnerHTML(html.EscapeString(text))
-}
-
 // Close writes the necessary closing tag for this element and marks it closed
 func (element *Element) Close() *Element {
 
@@ -168,5 +145,28 @@ func (element *Element) Close() *Element {
 	element.builder.last = element.parent
 
 	// And so it is finished
+	return element
+}
+
+// EndBracket writes the final ">" of the beginning element to the strings.Builder
+// It uses an internal variable to prevent duplicate calls
+func (element *Element) EndBracket() *Element {
+
+	// RULE: The end bracket is written exactly once.
+	if element.endBracket {
+		return element
+	}
+
+	element.endBracket = true
+	element.builder.WriteRune('>') // #nosec G104 -- strings.Builder's Write methods always return a nil error
+
+	// A non-container element has no closing tag, so its end bracket closes it
+	// permanently. Pop it off the stack now; otherwise CloseAll would spin on an
+	// element that is closed but never removed.
+	if !element.container {
+		element.closed = true
+		element.builder.last = element.parent
+	}
+
 	return element
 }

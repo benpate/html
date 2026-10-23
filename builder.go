@@ -65,7 +65,7 @@ func (builder *Builder) Container(name string) *Element {
 // Space adds a single space character to the buffer
 func (builder *Builder) Space() *Builder {
 	builder.Grow(1)
-	builder.WriteString(" ")
+	builder.WriteString(" ") // #nosec G104 -- strings.Builder's Write methods always return a nil error
 	return builder
 }
 

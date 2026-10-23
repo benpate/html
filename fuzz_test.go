@@ -8,9 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// FuzzInnerText confirms that arbitrary user content passed to InnerText is
-// always HTML-escaped: the rendered body never contains a raw "<" or ">", and
-// unescaping it recovers the exact original text (no loss, no injection).
+// FuzzInnerText confirms that InnerText escapes any content: the body never holds a raw
+// "<" or ">", and unescaping it recovers the original text.
 func FuzzInnerText(f *testing.F) {
 
 	f.Add("")
@@ -39,10 +38,8 @@ func FuzzInnerText(f *testing.F) {
 	})
 }
 
-// FuzzAttr confirms that arbitrary user content passed as an attribute value is
-// always escaped: the rendered value never contains a raw double-quote (which
-// would break out of the attribute) or angle bracket, and unescaping recovers
-// the exact original value.
+// FuzzAttr confirms that an attribute value is always escaped: it never holds a raw quote
+// or angle bracket, and unescaping it recovers the original value.
 func FuzzAttr(f *testing.F) {
 
 	f.Add("")
@@ -74,20 +71,8 @@ func FuzzAttr(f *testing.F) {
 	})
 }
 
-// FuzzBuilderStack drives a random sequence of element and stack operations,
-// confirming that the builder never panics and that String() always emits
-// balanced markup: every container's "<tag>" has a matching "</tag>", and the
-// final output has no dangling open tag.
-//
-// The op bytes are interpreted as a tiny instruction stream:
-//
-//	0 => open a container element (<x> ... </x>)
-//	1 => open an empty element    (<x>, never closed)
-//	2 => Close() the top of the stack
-//	3 => EndBracket() the top of the stack
-//	4 => CloseAll()
-//
-// All elements use the same tag name "x" so balance can be checked by counting.
+// FuzzBuilderStack runs a random sequence of element and stack operations, confirming that
+// the builder never panics and that String() always emits balanced markup.
 func FuzzBuilderStack(f *testing.F) {
 
 	f.Add([]byte{})
@@ -106,6 +91,8 @@ func FuzzBuilderStack(f *testing.F) {
 
 		b := New()
 
+		// Each op byte selects one operation. Every element is named "x", so the balance
+		// check below can count tags.
 		require.NotPanics(t, func() {
 			for _, op := range ops {
 				switch op % 5 {
@@ -137,14 +124,8 @@ func FuzzBuilderStack(f *testing.F) {
 	})
 }
 
-// FuzzAttrNameTrustBoundary pins the library's important trust boundary:
-// attribute VALUES are escaped, but attribute NAMES are written verbatim and are
-// the caller's responsibility. This test does not assert names are sanitized
-// (they intentionally are not); it asserts that the value half of the contract
-// holds regardless of the name, and that no name input causes a panic.
-//
-// If a future change starts escaping or validating names, this test's
-// expectations must be revisited deliberately — that is the point of pinning it.
+// FuzzAttrNameTrustBoundary confirms that a value stays escaped whatever attribute name is
+// passed, and that no name causes a panic. Names are written verbatim by design.
 func FuzzAttrNameTrustBoundary(f *testing.F) {
 
 	f.Add("class", "a b")
@@ -161,10 +142,9 @@ func FuzzAttrNameTrustBoundary(f *testing.F) {
 			output = b.String()
 		})
 
-		// The name is written raw, so locate the value by its escaped form rather
-		// than by parsing the (possibly malformed) name. The escaped value must
-		// appear verbatim in the output: the escaping of the value is independent
-		// of whatever the caller passed as the name.
+		// The name is written raw, so find the value by its escaped form instead of parsing
+		// a name that may be malformed. The escaped value must appear verbatim, whatever
+		// the name was.
 		require.Contains(t, output, `="`+html.EscapeString(value)+`"`,
 			"escaped value missing or altered by name %q", name)
 	})

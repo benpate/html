@@ -27,8 +27,8 @@ func (element *Element) Start() *Element {
 
 	// Grow the buffer and write the new tag name
 	element.builder.Grow(growSize)
-	element.builder.WriteRune('<')
-	element.builder.WriteString(element.name)
+	element.builder.WriteRune('<')            // #nosec G104 -- strings.Builder's Write methods always return a nil error
+	element.builder.WriteString(element.name) // #nosec G104 -- strings.Builder's Write methods always return a nil error
 
 	return element
 }
@@ -92,7 +92,7 @@ func (element *Element) EndBracket() *Element {
 	}
 
 	element.endBracket = true
-	element.builder.WriteRune('>')
+	element.builder.WriteRune('>') // #nosec G104 -- strings.Builder's Write methods always return a nil error
 
 	// A non-container element has no closing tag, so its end bracket closes it
 	// permanently. Pop it off the stack now; otherwise CloseAll would spin on an
@@ -122,13 +122,13 @@ func (element *Element) InnerHTML(innerHTML string) *Element {
 	if innerHTML != "" {
 
 		if !element.endBracket {
-			element.builder.WriteRune('>')
+			element.builder.WriteRune('>') // #nosec G104 -- strings.Builder's Write methods always return a nil error
 			element.endBracket = true
 		}
 
 		// Write innerHTML (if present)
 		element.builder.Grow(len(innerHTML))
-		element.builder.WriteString(innerHTML)
+		element.builder.WriteString(innerHTML) // #nosec G104 -- strings.Builder's Write methods always return a nil error
 	}
 
 	// Write the remaining end element
@@ -156,9 +156,9 @@ func (element *Element) Close() *Element {
 	// If this is a CONTAINER element, then add the ending tag too.
 	if element.container {
 		// correct buffer size is set when we create the tag...
-		element.builder.WriteString("</")
-		element.builder.WriteString(element.name)
-		element.builder.WriteRune('>')
+		element.builder.WriteString("</")         // #nosec G104 -- strings.Builder's Write methods always return a nil error
+		element.builder.WriteString(element.name) // #nosec G104 -- strings.Builder's Write methods always return a nil error
+		element.builder.WriteRune('>')            // #nosec G104 -- strings.Builder's Write methods always return a nil error
 	}
 
 	// Mark the element closed

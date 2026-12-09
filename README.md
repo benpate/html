@@ -15,12 +15,13 @@ b := html.New()
 
 b.Div().Class("wrapper")
 b.Div().Class("inner")
-b.Form().Attr("action", "my-server")
-b.Input().Name("FullName").Value("John Connor").Close()
-b.Input().Name("Email").Value("john@connor.mil").Close()
-b.CloseAll()
-b.String()
+b.Form("post", "/my-server")
+b.Input("text", "FullName").Value("John Connor")
+b.Input("text", "Email").Value("john@connor.mil")
+output := b.String()
 ```
+
+`String` closes every tag that is still open, so `output` is one well-formed fragment. Make a Builder with `html.New()`. The runnable versions of this and other examples are in [example_test.go](example_test.go).
 
 ## Why Builder?
 

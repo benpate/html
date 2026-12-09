@@ -4,7 +4,8 @@ import (
 	"html"
 )
 
-// Element represents a element that is being written into the provided strings.Builder
+// Element represents a element that is being written into the provided strings.Builder.
+// Every method is a no-op on a nil *Element, and on one that no Builder created.
 type Element struct {
 	builder    *Builder
 	parent     *Element
@@ -16,6 +17,11 @@ type Element struct {
 
 // Start writes the initial tag name and opening bracket for this tag.
 func (element *Element) Start() *Element {
+
+	// RULE: An Element with no Builder has nowhere to write.
+	if element == nil || element.builder == nil {
+		return element
+	}
 
 	var growSize int
 
@@ -62,7 +68,7 @@ func (element *Element) ForceAttr(name string, value string) *Element {
 
 	// RULE: Once the end bracket is written there is nowhere left to put an
 	// attribute, so the call is silently ignored.
-	if element.endBracket {
+	if element == nil || element.builder == nil || element.endBracket {
 		return element
 	}
 
@@ -98,7 +104,7 @@ func (element *Element) InnerText(text string) *Element {
 func (element *Element) InnerHTML(innerHTML string) *Element {
 
 	// RULE: A closed element cannot take any more content.
-	if element.closed {
+	if element == nil || element.builder == nil || element.closed {
 		return element
 	}
 
@@ -123,7 +129,7 @@ func (element *Element) InnerHTML(innerHTML string) *Element {
 func (element *Element) Close() *Element {
 
 	// RULE: Closing twice writes a second end tag, so do it once.
-	if element.closed {
+	if element == nil || element.builder == nil || element.closed {
 		return element
 	}
 
@@ -153,7 +159,7 @@ func (element *Element) Close() *Element {
 func (element *Element) EndBracket() *Element {
 
 	// RULE: The end bracket is written exactly once.
-	if element.endBracket {
+	if element == nil || element.builder == nil || element.endBracket {
 		return element
 	}
 

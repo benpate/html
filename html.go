@@ -6,8 +6,8 @@
 //
 //	b := html.New()
 //	b.Div().Class("wrapper")
-//	b.Form().Attr("method", "post").Attr("action", "/save")
-//	b.Input("text", "fullname").Value("John Connor").Close()
+//	b.Form("post", "/save")
+//	b.Input("text", "fullname").Value("John Connor")
 //	output := b.String()
 //
 // Elements come in two kinds. A container (Div, Span, Form) gets a closing tag;
